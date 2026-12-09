@@ -175,28 +175,6 @@ export default function Page() {
         </div>
       </section>
 
-      {/* 5. Delivery Network Slider */}
-      <section className="container mx-auto py-12">
-        <h2 className="text-3xl font-semibold text-gray-900 mb-6">
-          Our Delivery Partners
-        </h2>
-        <div className="overflow-x-auto whitespace-nowrap scroll-smooth hover:pause">
-          {/* Example partner logos – replace src with actual partner assets */}
-          {["partner1.png", "partner2.png", "partner3.png", "partner4.png"].map(
-            (src, idx) => (
-              <Image
-                key={idx}
-                src={`/partners/${src}`}
-                alt={`Partner ${idx + 1}`}
-                width={120}
-                height={60}
-                className="inline-block mx-4"
-              />
-            ),
-          )}
-        </div>
-      </section>
-
       <ServiceFinalCTA
         eyebrow="Ready when you are"
         title="Looking for a logistics partner you can rely on?"
