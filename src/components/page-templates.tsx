@@ -139,8 +139,7 @@ export function ContactPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Manji Ka Hatha Suncity Hospital Back Side Paota, Jodhpur,
-                    Rajasthan, India
+                    Shop no 2 Saboo Tower Near Behind Suncity Hospital Manji Ka Hatta Paota Jodhpur, Rajasthan 342001
                   </a>
                 </p>
                 <p>
