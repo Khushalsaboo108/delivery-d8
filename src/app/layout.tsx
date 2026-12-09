@@ -84,7 +84,7 @@ const localBusinessSchema = {
   url: "https://shreebalajienterprises.in",
   image: "https://shreebalajienterprises.in/about-us-hero.jpeg",
   telephone: "+91-9999999999",
-  email: "hello@shreebalajienterprises.in",
+  email: "info@shreebalajienterprises.info",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Jodhpur",

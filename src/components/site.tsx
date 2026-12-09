@@ -104,19 +104,27 @@ export function Footer() {
           </div>
           <div className="footer-links">
             <p className="footer-label">Explore</p>
-            <Link href="/about">About us</Link>
-            <Link href="/services">Our services</Link>
-            <Link href="/contact">Request a quote</Link>
+            <nav className="flex text-white flex-col gap-2.5">
+              {nav.map(([label, href]) => (
+                <Link key={href} href={href} className="hover:text-red-500">
+                  {label}
+                </Link>
+              ))}
+            </nav>
           </div>
           <div className="footer-links">
             <p className="footer-label">Contact</p>
-            <span>
+            <a
+              href="https://maps.app.goo.gl/7XrG75zA62PAE8LC8"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <MapPin size={15} /> Jodhpur, Rajasthan
-            </span>
-            <a href="mailto:hello@shreebalajienterprises.in">
+            </a>
+            <a href="mailto:info@shreebalajienterprises.info">
               <Mail size={15} /> Email us
             </a>
-            <a href="tel:+919999999999">
+            <a href="tel:+918306387191">
               <Phone size={15} /> Call our team
             </a>
           </div>
@@ -382,16 +390,50 @@ export function PageHero({
   );
 }
 
+// Google Form this contact form submits into. The entry.* ids map to the
+// form's fields in order: Full name, Phone number, Email address,
+// Service required, Message. Responses land in that form's own
+// Responses tab / linked Sheet — this component never reads them back.
+const GOOGLE_FORM_ACTION =
+  "https://docs.google.com/forms/d/e/1FAIpQLSeJOG1KgDPyTC42TnegChmCNTX6in32UWETT5ANg47VO9QvgQ/formResponse";
+const GOOGLE_FORM_ENTRY_IDS = {
+  name: "entry.1643301452",
+  phone: "entry.1463441425",
+  email: "entry.71271332",
+  service: "entry.1787543201",
+  message: "entry.1374318580",
+};
+
 export function ContactForm() {
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const body = new URLSearchParams();
+    for (const [field, entryId] of Object.entries(GOOGLE_FORM_ENTRY_IDS)) {
+      body.append(entryId, formData.get(field)?.toString() ?? "");
+    }
+
+    setSubmitting(true);
+    try {
+      // Google Forms doesn't send CORS headers, so the response is opaque
+      // under no-cors — we can't check success, only that the request went out.
+      await fetch(GOOGLE_FORM_ACTION, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString(),
+      });
+    } finally {
+      setSubmitting(false);
+      setSent(true);
+    }
+  };
+
   return (
-    <form
-      className="contact-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        setSent(true);
-      }}
-    >
+    <form className="contact-form" onSubmit={handleSubmit}>
       {sent ? (
         <div className="form-success">
           <ShieldCheck size={28} />
@@ -439,8 +481,8 @@ export function ContactForm() {
               rows={5}
             />
           </label>
-          <button className="button" type="submit">
-            Send enquiry <ArrowRight size={16} />
+          <button className="button" type="submit" disabled={submitting}>
+            {submitting ? "Sending…" : <>Send enquiry <ArrowRight size={16} /></>}
           </button>
         </>
       )}

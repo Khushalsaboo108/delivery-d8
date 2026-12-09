@@ -138,7 +138,7 @@ export function ContactPage() {
                 <p>
                   <b>Phone</b>
                   <br />
-                  <a className="text-link" href="tel:+919999999999">
+                  <a className="text-link" href="tel:+918306387191">
                     Call our team
                   </a>
                 </p>
@@ -147,7 +147,7 @@ export function ContactPage() {
                   <br />
                   <a
                     className="text-link"
-                    href="mailto:hello@shreebalajienterprises.in"
+                    href="mailto:info@shreebalajienterprises.info"
                   >
                     Send an email
                   </a>

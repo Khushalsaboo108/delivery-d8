@@ -39,7 +39,7 @@ export default function Home() {
                 <Link href="/contact" className="button">
                   Get a quote <ArrowRight size={16} />
                 </Link>
-                <a href="tel:+919999999999" className="button button-ghost">
+                <a href="tel:+918306387191" className="button button-ghost">
                   <Phone size={16} /> Call now
                 </a>
                 <a
