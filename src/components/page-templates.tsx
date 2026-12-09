@@ -133,13 +133,21 @@ export function ContactPage() {
                 <p>
                   <b>Location</b>
                   <br />
-                  Jodhpur, Rajasthan, India
+                  <a
+                    className="text-link"
+                    href="https://maps.app.goo.gl/7XrG75zA62PAE8LC8"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Manji Ka Hatha Suncity Hospital Back Side Paota, Jodhpur,
+                    Rajasthan, India
+                  </a>
                 </p>
                 <p>
                   <b>Phone</b>
                   <br />
                   <a className="text-link" href="tel:+918306387191">
-                    Call our team
+                    +91 83063 87191
                   </a>
                 </p>
                 <p>
