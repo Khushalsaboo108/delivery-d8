@@ -139,7 +139,7 @@ export function ContactPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Shop no 2 Saboo Tower Near Behind Suncity Hospital Manji Ka Hatta Paota Jodhpur, Rajasthan 342001
+                    Shop no 2 Saboo Tower Near Behind Suncity Hospital Manji Ka Hatta Paota, <br/> Jodhpur, Rajasthan 342001
                   </a>
                 </p>
                 <p>
