@@ -420,6 +420,11 @@ export function ContactForm() {
     try {
       // Google Forms doesn't send CORS headers, so the response is opaque
       // under no-cors — we can't check success, only that the request went out.
+      const phone = formData.get("phone")?.toString() ?? "";
+      body.set(
+        GOOGLE_FORM_ENTRY_IDS.phone,
+        `+91${phone.startsWith("0") ? phone.slice(1) : phone}`,
+      );
       await fetch(GOOGLE_FORM_ACTION, {
         method: "POST",
         mode: "no-cors",
@@ -446,12 +451,31 @@ export function ContactForm() {
         <>
           <div className="form-row">
             <label>
-              Full name
-              <input required name="name" placeholder="Your name" />
+              Full name *
+              <input required name="name" placeholder="Your name" autoComplete="name" />
             </label>
             <label>
-              Phone number
-              <input required name="phone" placeholder="+91" />
+              Phone number *
+              <div className="phone-input">
+                <span>+91</span>
+                <input
+                  required
+                  type="tel"
+                  name="phone"
+                  placeholder="9876543210"
+                  autoComplete="tel"
+                  inputMode="numeric"
+                  pattern="([1-9][0-9]{9}|0[1-9][0-9]{9})"
+                  minLength={10}
+                  maxLength={11}
+                  title="Enter 10 digits, or 11 digits starting with 0"
+                  onChange={(event) => {
+                    const input = event.currentTarget;
+                    const digits = input.value.replace(/[^0-9]/g, "");
+                    input.value = digits.slice(0, digits.startsWith("0") ? 11 : 10);
+                  }}
+                />
+              </div>
             </label>
           </div>
           <div className="form-row">
@@ -460,7 +484,7 @@ export function ContactForm() {
               <input type="email" name="email" placeholder="you@company.com" />
             </label>
             <label>
-              Service required
+              Service required *
               <select required name="service" defaultValue="">
                 <option value="" disabled>
                   Select a service
@@ -475,7 +499,6 @@ export function ContactForm() {
           <label>
             How can we help?
             <textarea
-              required
               name="message"
               placeholder="Tell us about your shipment or requirement"
               rows={5}

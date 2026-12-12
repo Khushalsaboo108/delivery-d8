@@ -866,6 +866,25 @@ h3 {
     box-shadow: 0 0 0 2px #c8102e22;
 }
 
+.phone-input {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--line);
+    background: #fff;
+}
+
+.phone-input span {
+    padding: 13px 10px 13px 13px;
+    border-right: 1px solid var(--line);
+    font-size: 13px;
+}
+
+.phone-input input,
+.phone-input input:focus {
+    border: 0;
+    box-shadow: none;
+}
+
 .form-success {
     text-align: center;
     padding: 30px 10px;
