@@ -2,7 +2,7 @@ import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Footer, Header } from "../components/site";
-import LogisticsPreloader from "../components/preloader/LogisticsPreloader";
+import LogisticsPreloader, { introBootScript } from "../components/preloader/LogisticsPreloader";
 
 const siteName = "Shree Balaji Enterprises";
 const siteDescription =
@@ -101,7 +101,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-intro="play" suppressHydrationWarning>
+      <head>
+        {/* Decides before first paint whether the intro plays (see LogisticsPreloader). */}
+        <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
+        <link rel="preload" as="image" href="/truck-illustration.webp" fetchPriority="high" />
+        <noscript>
+          <style>{`.preloader-overlay{display:none!important}html,body{overflow:auto!important}`}</style>
+        </noscript>
+      </head>
       <body className="antialiased">
         <script
           type="application/ld+json"

@@ -1057,164 +1057,679 @@ h3 {
     }
 }
 
-.preloader-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+/* ───────────── Intro preloader ─────────────
+   Everything up to the reveal is pure CSS so it starts on the very first
+   paint, before React hydrates. JS only decides when to split-reveal. */
+
+@property --sbe-pct {
+    syntax: '<integer>';
+    inherits: false;
+    initial-value: 0;
 }
 
-.preloader-stage {
-    position: relative;
-    width: 100%;
-    max-width: 1450px;
-    height: min(62vh, 560px);
-    min-height: 260px;
-    margin: 0 auto;
+html[data-intro="play"],
+html[data-intro="play"] body {
     overflow: hidden;
 }
 
+html[data-intro="done"] .preloader-overlay {
+    display: none !important;
+}
+
+.preloader-overlay {
+    --intro-drive: 2.6s;
+    --intro-ease: cubic-bezier(.2, .75, .25, 1);
+    --stage-w: min(100vw, 1450px);
+    --truck-w: calc(var(--stage-w) * .19);
+    --pin-x: calc(var(--stage-w) * .88);
+    /* Truck's front bumper sits at ~92% of the image width. */
+    --truck-end: calc(var(--pin-x) - var(--truck-w) * .92 + 2px);
+    --truck-start: calc(var(--truck-w) * -1.2);
+
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    overflow: hidden;
+    /* Last-resort release if scripts never run at all. */
+    animation: preloader-failsafe .01s linear 10s forwards;
+}
+
+.preloader-overlay.is-revealing {
+    pointer-events: none;
+}
+
+@keyframes preloader-failsafe {
+    to {
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+
+/* Backdrop halves that split apart on reveal */
 .preloader-panel {
     position: absolute;
     left: 0;
     width: 100%;
-    height: 50%;
-    background: #ffffff;
-    z-index: 1;
+    height: 50.5%;
+    background-color: #ffffff;
+    background-image:
+        radial-gradient(rgba(17, 17, 17, .07) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+    transition: transform .8s cubic-bezier(.76, 0, .24, 1) .25s;
+    will-change: transform;
+}
+
+.preloader-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
 }
 
 .preloader-panel-top {
     top: 0;
+    background-position: 0 100%;
+}
+
+.preloader-panel-top::after {
+    background: radial-gradient(ellipse 70% 90% at 50% 100%, rgba(200, 16, 46, .08), rgba(255, 255, 255, 0) 70%),
+        linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0) 45%);
 }
 
 .preloader-panel-bottom {
     bottom: 0;
 }
 
-.preloader-scene {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
+.preloader-panel-bottom::after {
+    background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(7, 59, 117, .06), rgba(255, 255, 255, 0) 70%),
+        linear-gradient(0deg, #ffffff 0%, rgba(255, 255, 255, 0) 45%);
 }
 
-.preloader-pin-position {
+.is-revealing .preloader-panel-top {
+    transform: translateY(-100%);
+}
+
+.is-revealing .preloader-panel-bottom {
+    transform: translateY(100%);
+}
+
+.preloader-seam {
     position: absolute;
-    right: 9%;
+    left: 0;
+    right: 0;
     top: 50%;
-    margin-top: -22px;
+    height: 3px;
+    margin-top: -1.5px;
+    background: linear-gradient(90deg, rgba(200, 16, 46, 0), var(--red) 20%, var(--red) 80%, rgba(200, 16, 46, 0));
+    box-shadow: 0 0 18px rgba(200, 16, 46, .55);
+    transform: scaleX(0);
+    opacity: 0;
+    z-index: 3;
 }
 
-.preloader-pin {
-    position: relative;
-    width: 34px;
-    height: 44px;
-    animation: preloader-pin-float 1.8s ease-in-out infinite;
+.is-revealing .preloader-seam {
+    animation: preloader-seam 1s ease forwards;
 }
 
-.preloader-pin-pulse {
-    position: absolute;
-    left: 50%;
-    bottom: 4px;
-    width: 34px;
-    height: 34px;
-    margin-left: -17px;
-    border-radius: 999px;
-    background: rgba(200, 16, 46, .35);
-    animation: preloader-pin-pulse 1.8s ease-out infinite;
-}
-
-@keyframes preloader-pin-float {
-    0%, 100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(-6px);
-    }
-}
-
-@keyframes preloader-pin-pulse {
+@keyframes preloader-seam {
     0% {
-        transform: scale(.5);
-        opacity: .6;
+        transform: scaleX(0);
+        opacity: 1;
+    }
+    30% {
+        transform: scaleX(1);
+        opacity: 1;
     }
     100% {
-        transform: scale(2.2);
+        transform: scaleX(1);
         opacity: 0;
     }
 }
 
-.preloader-truck-track {
+.preloader-scene {
     position: absolute;
-    top: 50%;
-    width: 18%;
-    transform: translateY(-50%);
+    inset: 0;
+    z-index: 2;
+    transition: opacity .3s ease, transform .4s ease;
 }
 
-.preloader-truck-svg {
-    width: 100%;
-    height: auto;
-    display: block;
+.is-revealing .preloader-scene {
+    opacity: 0;
+    transform: scale(.97);
 }
 
-.preloader-ambient-glow {
-    position: absolute;
-    top: 48%;
-    left: 50%;
-    width: min(75vw, 900px);
-    height: min(75vw, 900px);
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(200, 16, 46, .07) 0%, rgba(7, 59, 117, .05) 45%, rgba(255, 255, 255, 0) 70%);
-    border-radius: 999px;
-    pointer-events: none;
-}
-
-.preloader-status {
+/* Brand */
+.preloader-brand {
     position: absolute;
     left: 50%;
-    bottom: 7%;
+    top: 13%;
     transform: translateX(-50%);
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.preloader-brand-name {
+    font-size: clamp(20px, 2.6vw, 32px);
+    font-weight: 800;
+    letter-spacing: -.01em;
+    color: var(--ink);
+    animation: preloader-fade-up .6s ease .05s both;
+}
+
+.preloader-brand-name strong {
+    color: var(--red);
+}
+
+.preloader-brand-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--muted);
+    animation: preloader-fade-up .6s ease .2s both;
+}
+
+.preloader-brand-tag::before,
+.preloader-brand-tag::after {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: rgba(200, 16, 46, .5);
+}
+
+@keyframes preloader-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Lane: road + truck + pin share one coordinate box sized off the truck */
+.preloader-lane {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: var(--stage-w);
+    height: calc(var(--truck-w) * .365);
+    transform: translate(-50%, -50%);
+}
+
+.preloader-road {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 86%;
+    height: 4px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.preloader-road::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: rgba(17, 17, 17, .12);
+}
+
+.preloader-road-dashes {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, rgba(17, 17, 17, .22) 0 18px, transparent 18px 36px);
+    border-radius: 2px;
+    animation: preloader-road-move .325s linear 8;
+}
+
+@keyframes preloader-road-move {
+    from {
+        background-position: 0 0;
+    }
+    to {
+        background-position: -36px 0;
+    }
+}
+
+.preloader-road-trail {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(200, 16, 46, 0), var(--red));
+    box-shadow: 0 0 12px rgba(200, 16, 46, .45);
+    animation: preloader-trail var(--intro-drive) var(--intro-ease) forwards;
+}
+
+@keyframes preloader-trail {
+    to {
+        width: calc(var(--truck-end) + var(--truck-w) * .22);
+    }
+}
+
+/* Truck */
+.preloader-truck-track {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--truck-w);
+    z-index: 2;
+    transform: translateX(var(--truck-start));
+    animation: preloader-drive var(--intro-drive) var(--intro-ease) forwards;
+    will-change: transform;
+}
+
+@keyframes preloader-drive {
+    from {
+        transform: translateX(var(--truck-start));
+    }
+    to {
+        transform: translateX(var(--truck-end));
+    }
+}
+
+.preloader-truck-body {
+    animation: preloader-bob .325s ease-in-out 8 alternate;
+}
+
+@keyframes preloader-bob {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(-2px);
+    }
+}
+
+.preloader-truck-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform-origin: 90% 85%;
+    filter: drop-shadow(0 10px 14px rgba(17, 17, 17, .12));
+    animation: preloader-brake .55s ease-out calc(var(--intro-drive) - .15s);
+}
+
+@keyframes preloader-brake {
+    0%,
+    100% {
+        transform: none;
+    }
+    35% {
+        transform: rotate(1.2deg) translateY(1px);
+    }
+    70% {
+        transform: rotate(-.4deg);
+    }
+}
+
+.preloader-speed-lines {
+    position: absolute;
+    right: 92%;
+    top: 22%;
+    width: 45%;
+    height: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    animation: preloader-fade-out .35s ease calc(var(--intro-drive) - .7s) forwards;
+}
+
+.preloader-speed-lines i {
+    display: block;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(200, 16, 46, 0), rgba(200, 16, 46, .75));
+    transform-origin: right center;
+    animation: preloader-streak .5s linear infinite;
+}
+
+.preloader-speed-lines i:nth-child(2) {
+    width: 70%;
+    margin-left: 30%;
+    animation-delay: .17s;
+}
+
+.preloader-speed-lines i:nth-child(3) {
+    width: 85%;
+    margin-left: 15%;
+    animation-delay: .33s;
+}
+
+@keyframes preloader-streak {
+    0% {
+        transform: translateX(30%) scaleX(.2);
+        opacity: 0;
+    }
+    40% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(-40%) scaleX(1);
+        opacity: 0;
+    }
+}
+
+@keyframes preloader-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+/* Destination pin */
+.preloader-pin-position {
+    position: absolute;
+    left: var(--pin-x);
+    bottom: 14%;
+    width: 40px;
+    margin-left: -20px;
+    z-index: 3;
+    animation: preloader-pin-drop .6s cubic-bezier(.34, 1.56, .64, 1) .25s both;
+}
+
+@keyframes preloader-pin-drop {
+    from {
+        opacity: 0;
+        transform: translateY(-36px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.preloader-pin {
+    position: relative;
+    z-index: 1;
+    animation: preloader-pin-float 1.8s ease-in-out infinite;
+}
+
+.preloader-pin svg {
+    display: block;
+    width: 40px;
+    height: 53px;
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 6px 8px rgba(200, 16, 46, .35));
+    animation: preloader-pin-hit .6s cubic-bezier(.34, 1.56, .64, 1) calc(var(--intro-drive) - .05s);
+}
+
+@keyframes preloader-pin-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+@keyframes preloader-pin-hit {
+    0%,
+    100% {
+        transform: none;
+    }
+    40% {
+        transform: scale(1.22) translateY(-6px);
+    }
+}
+
+.preloader-pin-ring {
+    position: absolute;
+    left: 50%;
+    bottom: -7px;
+    width: 46px;
+    height: 14px;
+    margin-left: -23px;
+    border: 2px solid var(--red);
+    border-radius: 50%;
+    opacity: 0;
+    animation: preloader-ring 1.6s ease-out infinite;
+}
+
+.preloader-pin-ring-2 {
+    animation-delay: .8s;
+}
+
+@keyframes preloader-ring {
+    0% {
+        transform: scale(.4);
+        opacity: .8;
+    }
+    100% {
+        transform: scale(2.4);
+        opacity: 0;
+    }
+}
+
+.preloader-pin-badge {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 12px);
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--red);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(200, 16, 46, .35);
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(.7);
+    animation: preloader-badge-pop .5s cubic-bezier(.34, 1.56, .64, 1) calc(var(--intro-drive) + .05s) forwards;
+}
+
+.preloader-pin-badge::before {
+    content: "✓ ";
+}
+
+@keyframes preloader-badge-pop {
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
+/* Status: counter, bar, step text */
+.preloader-status {
+    position: absolute;
+    left: 50%;
+    bottom: 10%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
 }
 
 .preloader-counter {
-    font-size: 36px;
+    font-size: clamp(48px, 6vw, 76px);
     font-weight: 800;
-    letter-spacing: .04em;
+    line-height: 1;
+    letter-spacing: -.02em;
     color: var(--red);
     font-variant-numeric: tabular-nums;
+    text-shadow: 0 8px 28px rgba(200, 16, 46, .22);
+}
+
+.preloader-counter::before {
+    counter-reset: sbe-pct var(--sbe-pct);
+    content: counter(sbe-pct) "%";
+    animation: preloader-count var(--intro-drive) var(--intro-ease) forwards;
+}
+
+@keyframes preloader-count {
+    from {
+        --sbe-pct: 0;
+    }
+    to {
+        --sbe-pct: 100;
+    }
 }
 
 .preloader-progress-track {
-    width: 170px;
-    height: 4px;
+    position: relative;
+    width: 240px;
+    height: 5px;
     border-radius: 999px;
     background: rgba(17, 17, 17, .08);
     overflow: hidden;
 }
 
 .preloader-progress-fill {
-    height: 100%;
-    background: var(--red);
+    position: absolute;
+    inset: 0;
     border-radius: inherit;
+    background: linear-gradient(90deg, #ff4d5e, var(--red));
+    transform: scaleX(0);
+    transform-origin: left center;
+    animation: preloader-fill var(--intro-drive) var(--intro-ease) forwards;
 }
 
-@media (max-width:560px) {
-    .preloader-pin-position {
-        right: 6%;
+.preloader-progress-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent);
+    animation: preloader-shimmer 1s linear infinite;
+}
+
+@keyframes preloader-fill {
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes preloader-shimmer {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(100%);
+    }
+}
+
+.preloader-steps {
+    position: relative;
+    width: 300px;
+    height: 18px;
+}
+
+.preloader-steps span {
+    position: absolute;
+    inset: 0;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0;
+    animation: preloader-step .8s ease both;
+}
+
+.preloader-steps .preloader-step-final {
+    color: var(--red);
+    animation: preloader-step-in .45s ease calc(var(--intro-drive) - .1s) both;
+}
+
+@keyframes preloader-step {
+    0% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    20%,
+    80% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes preloader-step-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (max-width:1024px) {
+    .preloader-overlay {
+        --truck-w: calc(var(--stage-w) * .28);
+    }
+}
+
+@media (max-width:640px) {
+    .preloader-overlay {
+        --truck-w: calc(var(--stage-w) * .44);
+        --pin-x: calc(var(--stage-w) * .89);
     }
 
-    .preloader-counter {
-        font-size: 26px;
+    .preloader-brand {
+        top: 15%;
+    }
+
+    .preloader-lane {
+        top: 49%;
+    }
+
+    .preloader-pin-position {
+        width: 30px;
+        margin-left: -15px;
+    }
+
+    .preloader-pin svg {
+        width: 30px;
+        height: 40px;
+    }
+
+    .preloader-pin-badge {
+        left: auto;
+        right: -4px;
+        transform: translate(0, 10px) scale(.7);
+        transform-origin: right bottom;
+        font-size: 10px;
+        padding: 6px 10px;
+    }
+
+    @keyframes preloader-badge-pop-sm {
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    .preloader-pin-badge {
+        animation-name: preloader-badge-pop-sm;
     }
 
     .preloader-progress-track {
-        width: 130px;
+        width: 190px;
+    }
+
+    .preloader-brand-tag {
+        letter-spacing: .22em;
     }
 }
 
